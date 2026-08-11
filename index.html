@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mortgage Protection Calculator — JCNay Vida Team</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{--navy:#0a1a2a;--navy2:#12314d;--gold:#c9a86a;--gold-dark:#a07840;--cream:#faf7f2;--cream2:#f3eee7;--muted:#6b7280;--text:#1f2937;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);min-height:100vh;}
+.topbar{background:rgba(10,26,42,0.98);border-bottom:1px solid rgba(201,168,106,0.2);padding:14px 40px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar-logo{font-family:'Playfair Display',serif;font-size:17px;color:var(--cream);text-decoration:none;display:flex;align-items:center;gap:8px;}
+.topbar-logo span{color:var(--gold);font-style:italic;}
+.back{font-size:12px;color:rgba(250,247,242,0.4);}
+.lang-toggle{display:flex;background:rgba(201,168,106,0.1);border:1px solid rgba(201,168,106,0.3);border-radius:50px;padding:3px;}
+.lang-btn{padding:4px 12px;border-radius:50px;border:none;font-size:12px;font-weight:700;cursor:pointer;background:transparent;color:rgba(250,247,242,0.5);transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.lang-btn.active{background:var(--gold-dark);color:#fff;}
+.calc-hero{background:linear-gradient(140deg,#0a1a2a 0%,#0f3545 60%,#0a2218 100%);padding:64px 40px 56px;text-align:center;}
+.calc-eyebrow{display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.calc-title{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,40px);color:var(--cream);line-height:1.2;margin:0 0 14px;}
+.calc-title em{font-style:italic;color:var(--gold);}
+.calc-sub{font-size:15px;color:rgba(250,247,242,0.6);max-width:560px;margin:0 auto;line-height:1.7;}
+.calc-card{max-width:860px;margin:48px auto;background:var(--cream);border-radius:20px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,0.4);}
+.calc-inputs{padding:40px;}
+.section-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--gold-dark);margin-bottom:20px;}
+.field{margin-bottom:20px;}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:7px;}
+.field input,.field select{width:100%;padding:13px 16px;border:1.5px solid var(--cream2);border-radius:10px;font-size:15px;color:var(--navy);background:#fff;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.field input:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,106,0.15);}
+.field-hint{font-size:12px;color:var(--muted);margin-top:5px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.btn-calc{width:100%;padding:16px;background:linear-gradient(135deg,var(--gold),#e3cfa3);color:var(--navy);font-weight:800;font-size:15px;border:none;border-radius:12px;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 20px rgba(201,168,106,0.3);font-family:'DM Sans',sans-serif;}
+.btn-calc:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(201,168,106,0.4);}
+.calc-results{display:none;padding:0 40px 40px;}
+.calc-results.show{display:block;}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:8px 0 32px;}
+.house-card{background:var(--navy);border-radius:16px;padding:28px 32px;text-align:center;margin-bottom:20px;border:1px solid rgba(201,168,106,0.2);}
+.house-card .hc-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;color:var(--gold);margin-bottom:10px;}
+.house-card .hc-amount{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,48px);color:var(--cream);font-weight:700;}
+.house-card .hc-sub{font-size:13px;color:rgba(250,247,242,0.45);margin-top:6px;}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+.scard{background:#fff;border:1px solid var(--cream2);border-radius:12px;padding:18px 16px;text-align:center;}
+.scard-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:8px;}
+.scard-value{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--navy);}
+.scard-sub{font-size:11px;color:var(--muted);margin-top:4px;}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0;}
+.scenario{border-radius:14px;padding:22px;}
+.scenario-protected{background:rgba(37,211,102,0.1);border:1px solid rgba(37,211,102,0.3);}
+.scenario-unprotected{background:rgba(231,76,60,0.08);border:1px solid rgba(231,76,60,0.2);}
+.scenario-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;}
+.scenario-protected .scenario-label{color:#6fcf97;}
+.scenario-unprotected .scenario-label{color:#e74c3c;}
+.scenario ul{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.scenario li{font-size:13px;line-height:1.6;padding-left:18px;position:relative;}
+.scenario-protected li{color:var(--muted);}
+.scenario-unprotected li{color:var(--muted);}
+.scenario li::before{position:absolute;left:0;font-weight:700;}
+.scenario-protected li::before{content:'✓';color:#6fcf97;}
+.scenario-unprotected li::before{content:'✗';color:#e74c3c;}
+.amort-preview{background:#fff;border:1px solid var(--cream2);border-radius:14px;margin:20px 0;overflow:hidden;}
+.amort-header{background:var(--navy);color:var(--cream);padding:14px 20px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;}
+.amort-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+.amort-table th{background:var(--cream2);color:var(--navy);padding:10px 12px;text-align:left;font-weight:700;font-size:11px;}
+.amort-table td{padding:9px 12px;border-bottom:1px solid var(--cream2);color:var(--text);}
+.amort-table tr:last-child td{border-bottom:none;}
+.amort-table tr:hover td{background:var(--cream);}
+.insight{background:rgba(201,168,106,0.08);border:1px solid rgba(201,168,106,0.2);border-radius:14px;padding:24px;margin:20px 0;}
+.insight h4{font-family:'Playfair Display',serif;font-size:15px;color:var(--navy);margin-bottom:12px;}
+.insight ul{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.insight li{font-size:13.5px;color:var(--muted);padding-left:18px;position:relative;line-height:1.6;}
+.insight li::before{content:'✓';position:absolute;left:0;color:var(--gold-dark);font-weight:700;}
+.calc-cta{background:linear-gradient(140deg,#071828,#0a3d4a);padding:40px;text-align:center;}
+.calc-cta p{font-size:15px;color:rgba(250,247,242,0.65);margin-bottom:20px;line-height:1.7;}
+.btn-wa{display:inline-flex;align-items:center;gap:10px;padding:15px 36px;background:#25D366;color:#fff;font-weight:700;font-size:15px;border-radius:50px;text-decoration:none;box-shadow:0 8px 28px rgba(37,211,102,0.35);transition:transform 0.2s,box-shadow 0.2s;}
+.btn-wa:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(37,211,102,0.5);}
+.calc-footer{padding:20px 40px;text-align:center;}
+.calc-footer p{font-size:11px;color:rgba(250,247,242,0.2);line-height:1.7;}
+@media(max-width:700px){
+  .topbar{padding:12px 20px;}
+  .calc-hero{padding:48px 20px 40px;}
+  .calc-card{margin:24px 16px;}
+  .calc-inputs,.calc-results{padding:24px 20px;}
+  .field-row,.scenario-grid,.stat-grid{grid-template-columns:1fr;}
+  .calc-cta{padding:32px 20px;}
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <a href="https://seguros.azurewebstudio.com" class="topbar-logo">
+    <span class="back">← </span>JCNay <span>Vida</span> Team
+  </a>
+  <div class="lang-toggle">
+    <button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" data-lang="es" onclick="setLang('es')">ES</button>
+  </div>
+</nav>
+
+<header class="calc-hero">
+  <div class="calc-eyebrow" data-i18n="eyebrow">Mortgage Protection Calculator</div>
+  <h1 class="calc-title" data-i18n="title">🏠 Mortgage Protection<br><em>Your family keeps the house — no matter what</em></h1>
+  <p class="calc-sub" data-i18n="sub">If something happens to you, would your family be able to keep paying the mortgage? Calculate exactly how much coverage you need to protect your home.</p>
+</header>
+
+<div class="calc-card">
+  <div class="calc-inputs">
+    <div class="section-label" data-i18n="inputs-label">Your Home Information</div>
+    <div class="field-row">
+      <div class="field">
+        <label data-i18n="label-loan">Remaining Mortgage Balance ($)</label>
+        <input type="number" id="loanBalance" value="280000" min="10000" step="1000" oninput="calculate()">
+      </div>
+      <div class="field">
+        <label data-i18n="label-rate">Mortgage Interest Rate (%)</label>
+        <input type="number" id="mortgageRate" value="7" min="1" max="15" step="0.1" oninput="calculate()">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label data-i18n="label-term">Years Remaining on Mortgage</label>
+        <input type="number" id="yearsLeft" value="25" min="1" max="30" oninput="calculate()">
+      </div>
+      <div class="field">
+        <label data-i18n="label-income">Monthly Household Income ($)</label>
+        <input type="number" id="monthlyIncome" value="5000" min="500" oninput="calculate()">
+      </div>
+    </div>
+    <button class="btn-calc" onclick="calculate()" data-i18n="btn-calc">Calculate My Home Protection →</button>
+  </div>
+
+  <div class="calc-results" id="results">
+    <div style="padding:0">
+      <div class="divider"></div>
+      <div class="house-card">
+        <div class="hc-eyebrow" data-i18n="big-eyebrow">Recommended mortgage protection coverage</div>
+        <div class="hc-amount" id="coverageNeeded">$0</div>
+        <div class="hc-sub" data-i18n="big-sub">To ensure your family never has to worry about the mortgage</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="scard">
+          <div class="scard-label" data-i18n="stat-payment">Monthly Payment</div>
+          <div class="scard-value" id="monthlyPayment">$0</div>
+          <div class="scard-sub" data-i18n="stat-payment-sub">Principal + interest</div>
+        </div>
+        <div class="scard">
+          <div class="scard-label" data-i18n="stat-total">Total You'll Pay</div>
+          <div class="scard-value" id="totalPayment">$0</div>
+          <div class="scard-sub" data-i18n="stat-total-sub">Over the loan term</div>
+        </div>
+        <div class="scard">
+          <div class="scard-label" data-i18n="stat-income-pct">Mortgage as % of Income</div>
+          <div class="scard-value" id="incomePercent">0%</div>
+          <div class="scard-sub" data-i18n="stat-income-sub">Recommended: under 28%</div>
+        </div>
+      </div>
+
+      <div class="scenario-grid">
+        <div class="scenario scenario-protected">
+          <div class="scenario-label" data-i18n="prot-label">✅ With Mortgage Protection</div>
+          <ul>
+            <li data-i18n="prot-1">Policy pays off or covers the mortgage immediately</li>
+            <li data-i18n="prot-2">Family stays in the home they worked to own</li>
+            <li data-i18n="prot-3">Spouse can grieve without financial panic</li>
+            <li data-i18n="prot-4">Children's stability and school are protected</li>
+            <li data-i18n="prot-5">No forced sale or foreclosure risk</li>
+          </ul>
+        </div>
+        <div class="scenario scenario-unprotected">
+          <div class="scenario-label" data-i18n="unprot-label">❌ Without Protection</div>
+          <ul>
+            <li data-i18n="unprot-1">Mortgage payments stop — bank begins foreclosure in 90–120 days</li>
+            <li data-i18n="unprot-2">Family may be forced to sell the home in crisis</li>
+            <li data-i18n="unprot-3">Children change schools, lose stability</li>
+            <li data-i18n="unprot-4">Surviving spouse faces impossible financial decisions alone</li>
+            <li data-i18n="unprot-5">Years of payments potentially lost</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="amort-preview">
+        <div class="amort-header" data-i18n="table-title">Mortgage Balance by Year — What Needs to Be Covered</div>
+        <div style="overflow-x:auto">
+          <table class="amort-table">
+            <thead>
+              <tr>
+                <th data-i18n="th-year">Year</th>
+                <th data-i18n="th-balance">Remaining Balance</th>
+                <th data-i18n="th-paid">Total Paid</th>
+                <th data-i18n="th-interest">Interest Paid</th>
+                <th data-i18n="th-coverage">Coverage Needed</th>
+              </tr>
+            </thead>
+            <tbody id="amortBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="insight">
+        <h4 data-i18n="insight-title">Why every homeowner needs mortgage protection</h4>
+        <ul>
+          <li data-i18n="ins-1">The bank doesn't care about your grief — mortgage payments are due the 1st of every month, no exceptions</li>
+          <li data-i18n="ins-2">The average Hispanic family has 2–4 months of savings — not enough to cover even one quarter of mortgage payments</li>
+          <li data-i18n="ins-3">A mortgage protection policy costs far less per month than what you'd pay for just one missed mortgage payment in late fees</li>
+          <li data-i18n="ins-4">If you use an IUL for mortgage protection, the coverage decreases as your balance decreases — and the cash value stays yours</li>
+          <li data-i18n="ins-5">Your home is likely your biggest asset and your family's biggest security — protecting it is non-negotiable</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="calc-cta">
+      <p data-i18n="cta-text">Your home represents years of sacrifice and love. A mortgage protection policy ensures that sacrifice is never lost. Let's find the right coverage for your home and budget.</p>
+      <a href="https://wa.me/19086774196?text=Hi%20Yunersy,%20I%20used%20the%20Mortgage%20Protection%20calculator%20and%20want%20to%20protect%20my%20home." class="btn-wa" target="_blank">
+        <span>💬</span> <span data-i18n="cta-btn">Protect my home — free consultation</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="calc-footer">
+  <p data-i18n="footer">*Calculations based on standard amortization formula. Results are illustrative and not a guarantee of specific policy terms or premiums. JCNay Vida Team · Licensed Agent NJ #3003419400 · FL #G365745</p>
+</div>
+
+<script>
+const T = {
+  en:{
+    "eyebrow":"Mortgage Protection Calculator","title":"🏠 Mortgage Protection<br><em>Your family keeps the house — no matter what</em>",
+    "sub":"If something happens to you, would your family be able to keep paying the mortgage? Calculate exactly how much coverage you need to protect your home.",
+    "inputs-label":"Your Home Information","label-loan":"Remaining Mortgage Balance ($)","label-rate":"Mortgage Interest Rate (%)","label-term":"Years Remaining on Mortgage","label-income":"Monthly Household Income ($)",
+    "btn-calc":"Calculate My Home Protection →",
+    "big-eyebrow":"Recommended mortgage protection coverage","big-sub":"To ensure your family never has to worry about the mortgage",
+    "stat-payment":"Monthly Payment","stat-payment-sub":"Principal + interest","stat-total":"Total You'll Pay","stat-total-sub":"Over the loan term","stat-income-pct":"Mortgage as % of Income","stat-income-sub":"Recommended: under 28%",
+    "prot-label":"✅ With Mortgage Protection","prot-1":"Policy pays off or covers the mortgage immediately","prot-2":"Family stays in the home they worked to own","prot-3":"Spouse can grieve without financial panic","prot-4":"Children's stability and school are protected","prot-5":"No forced sale or foreclosure risk",
+    "unprot-label":"❌ Without Protection","unprot-1":"Mortgage payments stop — bank begins foreclosure in 90–120 days","unprot-2":"Family may be forced to sell the home in crisis","unprot-3":"Children change schools, lose stability","unprot-4":"Surviving spouse faces impossible financial decisions alone","unprot-5":"Years of payments potentially lost",
+    "table-title":"Mortgage Balance by Year — What Needs to Be Covered",
+    "th-year":"Year","th-balance":"Remaining Balance","th-paid":"Total Paid","th-interest":"Interest Paid","th-coverage":"Coverage Needed",
+    "insight-title":"Why every homeowner needs mortgage protection",
+    "ins-1":"The bank doesn't care about your grief — mortgage payments are due the 1st of every month, no exceptions",
+    "ins-2":"The average Hispanic family has 2–4 months of savings — not enough for even one quarter of mortgage payments",
+    "ins-3":"A mortgage protection policy costs far less per month than late fees from one missed payment",
+    "ins-4":"An IUL for mortgage protection: coverage decreases as balance decreases — and the cash value stays yours",
+    "ins-5":"Your home is likely your biggest asset — protecting it is non-negotiable",
+    "cta-text":"Your home represents years of sacrifice and love. A mortgage protection policy ensures that sacrifice is never lost. Let's find the right coverage for your home and budget.",
+    "cta-btn":"Protect my home — free consultation",
+    "footer":"*Calculations based on standard amortization formula. Illustrative only. JCNay Vida Team · Licensed Agent NJ #3003419400 · FL #G365745"
+  },
+  es:{
+    "eyebrow":"Calculadora de Protección Hipotecaria","title":"🏠 Protección Hipotecaria<br><em>Tu familia se queda en casa — pase lo que pase</em>",
+    "sub":"Si algo te pasa, ¿podría tu familia seguir pagando la hipoteca? Calcula exactamente cuánta cobertura necesitas para proteger tu hogar.",
+    "inputs-label":"Información de tu Hogar","label-loan":"Saldo Restante de la Hipoteca ($)","label-rate":"Tasa de Interés de la Hipoteca (%)","label-term":"Años Restantes de la Hipoteca","label-income":"Ingreso Mensual del Hogar ($)",
+    "btn-calc":"Calcular mi Protección del Hogar →",
+    "big-eyebrow":"Cobertura de protección hipotecaria recomendada","big-sub":"Para asegurar que tu familia nunca tenga que preocuparse por la hipoteca",
+    "stat-payment":"Pago Mensual","stat-payment-sub":"Capital + interés","stat-total":"Total que Pagarás","stat-total-sub":"Durante el plazo del préstamo","stat-income-pct":"Hipoteca como % del Ingreso","stat-income-sub":"Recomendado: menos del 28%",
+    "prot-label":"✅ Con Protección Hipotecaria","prot-1":"La póliza paga o cubre la hipoteca de inmediato","prot-2":"La familia se queda en el hogar que construyeron","prot-3":"El cónyuge puede vivir su duelo sin pánico financiero","prot-4":"La estabilidad y escuela de los hijos quedan protegidas","prot-5":"Sin riesgo de venta forzada o ejecución hipotecaria",
+    "unprot-label":"❌ Sin Protección","unprot-1":"Los pagos se detienen — el banco inicia ejecución en 90–120 días","unprot-2":"La familia podría verse obligada a vender el hogar en crisis","unprot-3":"Los hijos cambian de escuela, pierden estabilidad","unprot-4":"El cónyuge sobreviviente enfrenta decisiones imposibles solo","unprot-5":"Años de pagos potencialmente perdidos",
+    "table-title":"Saldo de la Hipoteca por Año — Lo que Necesita Estar Cubierto",
+    "th-year":"Año","th-balance":"Saldo Restante","th-paid":"Total Pagado","th-interest":"Interés Pagado","th-coverage":"Cobertura Necesaria",
+    "insight-title":"Por qué todo propietario necesita protección hipotecaria",
+    "ins-1":"Al banco no le importa tu duelo — los pagos vencen el día 1 de cada mes, sin excepciones",
+    "ins-2":"La familia hispana promedio tiene ahorros para 2–4 meses — no alcanza ni para un trimestre de hipoteca",
+    "ins-3":"Una póliza de protección hipotecaria cuesta mucho menos al mes que los cargos por mora de un solo pago perdido",
+    "ins-4":"Con un IUL para protección hipotecaria: la cobertura disminuye a medida que baja el saldo — y el valor en efectivo sigue siendo tuyo",
+    "ins-5":"Tu hogar es probablemente tu mayor activo — protegerlo no es opcional",
+    "cta-text":"Tu hogar representa años de sacrificio y amor. Una póliza de protección hipotecaria asegura que ese sacrificio nunca se pierda. Encontremos la cobertura correcta para tu hogar y presupuesto.",
+    "cta-btn":"Proteger mi hogar — consulta gratuita",
+    "footer":"*Cálculos basados en fórmula estándar de amortización. Solo ilustrativo. JCNay Vida Team · Agente Licenciada NJ #3003419400 · FL #G365745"
+  }
+};
+function setLang(lang){
+  document.documentElement.lang=lang;
+  localStorage.setItem('jcnay-calc-lang',lang);
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(T[lang][k])el.innerHTML=T[lang][k];});
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
+  calculate();
+}
+function fmt(n){return '$'+Math.round(n).toLocaleString('en-US');}
+function calculate(){
+  const P=parseFloat(document.getElementById('loanBalance').value)||280000;
+  const r=parseFloat(document.getElementById('mortgageRate').value)/100/12||0.07/12;
+  const n=parseInt(document.getElementById('yearsLeft').value)*12||300;
+  const income=parseFloat(document.getElementById('monthlyIncome').value)||5000;
+  // Monthly payment formula
+  const monthly=P*r*(Math.pow(1+r,n))/(Math.pow(1+r,n)-1);
+  const totalPay=monthly*n;
+  const pct=(monthly/income*100).toFixed(1);
+  document.getElementById('coverageNeeded').textContent=fmt(P);
+  document.getElementById('monthlyPayment').textContent=fmt(monthly);
+  document.getElementById('totalPayment').textContent=fmt(totalPay);
+  document.getElementById('incomePercent').textContent=pct+'%';
+  // Amortization table (every 5 years)
+  let balance=P, totalPaid=0, totalInterest=0, rows='';
+  const lang=document.documentElement.lang||'en';
+  const yrLbl=lang==='es'?'Año ':'Year ';
+  for(let m=1;m<=n;m++){
+    const interest=balance*r;
+    const principal=monthly-interest;
+    balance-=principal;
+    totalPaid+=monthly;
+    totalInterest+=interest;
+    if(m%60===0||m===n){
+      const yr=Math.ceil(m/12);
+      const rem=Math.max(0,balance);
+      rows+=`<tr><td>${yrLbl}${yr}</td><td>${fmt(rem)}</td><td>${fmt(totalPaid)}</td><td>${fmt(totalInterest)}</td><td>${fmt(rem)}</td></tr>`;
+    }
+  }
+  document.getElementById('amortBody').innerHTML=rows;
+  document.getElementById('results').classList.add('show');
+}
+const _lang=localStorage.getItem('jcnay-calc-lang')||'en';
+document.addEventListener('DOMContentLoaded',()=>{setLang(_lang);calculate();});
+</script>
+</body>
+</html>
